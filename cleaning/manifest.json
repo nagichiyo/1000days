@@ -1,0 +1,1 @@
+{"name": "お掃除計画", "short_name": "お掃除計画", "start_url": "./", "display": "standalone", "background_color": "#ffffff", "theme_color": "#4a9c8c", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}

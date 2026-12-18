@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>毎日のお掃除計画</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="お掃除計画">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1b1f);--ink:light-dark(#10303a,#e3f4f7);--mute:light-dark(#4f6970,#9fb9bf);
+--sky:light-dark(#8fdcec,#163640);--skyink:light-dark(#0c2a33,#e3f6fa);
+--pink:light-dark(#e5466e,#ff8aa6);--card:light-dark(#ffffff,#1a2b31);--soft:light-dark(rgba(255,255,255,.6),rgba(255,255,255,.07));
+--line:light-dark(#dbe9ec,#2c434a);--bar:light-dark(#e9f4f6,#22363c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+header{background:var(--sky);color:var(--skyink);padding:26px 0 34px}
+h1{font-size:clamp(32px,6vw,50px);line-height:1.05;margin:0 0 6px;font-weight:900}
+h2{font-size:24px;margin:0 0 6px;line-height:1.2}
+.lead{margin:0 0 20px;max-width:40em}
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}}
+.today{background:var(--card);color:var(--ink);border-radius:24px;padding:22px}
+.nav{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.nav .d{flex:1;font-weight:700;color:var(--mute)}
+.area{font-size:clamp(30px,5vw,44px);font-weight:900;line-height:1.1;margin:0 0 4px}
+.prog{height:10px;border-radius:9px;background:var(--bar);overflow:hidden;margin:12px 0 6px}
+.prog i{display:block;height:100%;background:var(--pink);transition:width .3s}
+ul.chk{list-style:none;margin:10px 0 0;padding:0}
+ul.chk li{border-top:1px solid var(--line)}
+ul.chk label{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 2px;cursor:pointer}
+ul.chk input{width:24px;height:24px;accent-color:var(--pink);flex:none}
+ul.chk input:checked+span{text-decoration:line-through;color:var(--mute)}
+.done{margin-top:12px;font-weight:700;color:var(--pink)}
+.side{display:grid;gap:14px}
+.box{background:var(--soft);border-radius:20px;padding:16px 18px}
+.box h3{margin:0 0 8px;font-size:17px}
+.week{display:grid;gap:4px}
+.week button{display:grid;grid-template-columns:4.2em minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;background:none;border:0;border-radius:12px;padding:8px 10px;font:inherit;color:inherit;cursor:pointer;min-height:44px}
+.week button:hover{background:var(--soft)}
+.week button.sel{background:var(--card)}
+.week .off{color:var(--mute)}
+.week .ok{color:var(--pink);font-weight:900}
+button{font:inherit}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:10px 18px;min-height:44px;font-weight:700;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:wait}
+.btn.lt{background:var(--bar);color:var(--ink)}
+.ic{background:var(--bar);color:var(--ink);border:0;border-radius:12px;min-width:44px;min-height:44px;font-size:18px;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+section{padding:34px 0;border-bottom:1px solid var(--line)}
+.sub{color:var(--mute);margin:0 0 16px}
+.rows{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:9em minmax(0,1fr) 6em;gap:12px;align-items:center}
+.row .b{height:18px;border-radius:9px;background:var(--bar);overflow:hidden}
+.row .b i{display:block;height:100%;border-radius:9px;background:var(--sky)}
+.row .b i.hot{background:var(--pink)}
+.row .n{text-align:right;font-weight:700;white-space:nowrap}
+@media(max-width:600px){.row{grid-template-columns:6.5em minmax(0,1fr) 4.8em;gap:8px;font-size:14px}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.chips button{min-width:48px;min-height:48px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;cursor:pointer}
+.chips button.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.streak{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.streak b{font-size:clamp(40px,7vw,56px);line-height:1;font-weight:900;color:var(--pink)}
+.quick{margin-top:14px}
+.quickon{background:var(--pink);color:#fff;border-radius:14px;padding:8px 12px;margin:10px 0 0;font-weight:700}
+.sup{display:grid;gap:10px}
+.sp{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px 10px}
+.lv{display:flex;flex-wrap:wrap;gap:4px}
+.lv button{min-height:44px;min-width:4.4em;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;cursor:pointer;padding:0 10px}
+.lv button.on{background:var(--sky);border-color:var(--sky);color:var(--skyink)}
+.lv button.on.low{background:var(--pink);border-color:var(--pink);color:#fff}
+@media(max-width:600px){.sp{grid-template-columns:minmax(0,1fr) auto}.sp .lv{grid-column:1/-1;order:3}}
+.edit{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:8px}
+.card .h{display:flex;gap:6px;align-items:center}
+.card .h input{flex:1;font-weight:700}
+input[type=text],textarea{font:inherit;font-size:16px;padding:9px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+textarea{resize:vertical;min-height:110px;line-height:1.5}
+.small{font-size:13px;color:var(--mute)}
+pre{background:var(--bar);border-radius:14px;padding:14px;white-space:pre-wrap;font:15px/1.6 inherit;max-height:320px;overflow:auto}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.4);display:grid;place-items:center;padding:18px;z-index:9}
+.dlg>div{background:var(--card);border-radius:20px;padding:22px;max-width:380px}
+.freq{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.freq button{min-height:40px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px;font-weight:700;cursor:pointer}
+.freq button.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.freq label{display:flex;align-items:center;gap:6px}
+.freq input{width:5em;font:inherit;font-size:16px;padding:6px 8px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:40px}
+footer{padding:26px 0 40px;color:var(--mute);font-size:14px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>毎日のお掃除計画</h1>
+<p class="lead">掃除する日に、ちがう場所をひとつずつ。順番に回るので、全部の場所が自然ときれいに保てます。</p>
+<div class="top">
+  <div class="today" id="today"></div>
+  <div class="side">
+    <div class="box"><h3>続いている日数</h3><div class="streak" id="streak"></div></div>
+    <div class="box"><h3>この7日間</h3><div class="week" id="week"></div></div>
+    <div class="box"><h3>毎日の5分</h3><ul class="chk" id="daily"></ul></div>
+  </div>
+</div>
+</div></header>
+
+<main class="wrap">
+<section>
+  <h2>場所ごとの様子</h2>
+  <p class="sub">最後に掃除してからの日数です。ひと回りの日数をこえるとピンクになります。</p>
+  <div class="rows" id="rows"></div>
+</section>
+
+<section>
+  <h2>消耗品の残り</h2>
+  <p class="sub">洗剤やスポンジの残りをタップで記録します。「少ない」「なし」のものは下の買うものリストに入ります。</p>
+  <div class="sup" id="sup"></div>
+  <div class="bar"><input type="text" id="supName" placeholder="消耗品の名前（例：重曹）" aria-label="消耗品の名前" style="max-width:22em"><button class="btn" id="supAdd">追加</button></div>
+  <h3 style="margin-top:22px">買うものリスト</h3>
+  <pre id="buy"></pre>
+  <div class="bar"><button class="btn lt" id="buyCopy">コピーする</button><span id="buyMsg" class="small"></span></div>
+</section>
+
+<section>
+  <h2>計画を変える</h2>
+  <p class="sub">掃除する曜日を選び、場所とやることを書きます。「順番に回す」場所は上から順番に1日1か所、「月1回」の場所は毎月決めた日に出てきます。</p>
+  <h3>掃除する曜日</h3>
+  <div class="chips" id="days"></div>
+  <div class="edit" id="edit"></div>
+  <div class="bar"><button class="btn" id="add">場所を追加</button><button class="btn lt" id="reset">最初の見本に戻す</button></div>
+  <h3 style="margin-top:26px">毎日の5分（毎日やる小さなこと）</h3>
+  <textarea id="dailyEdit" aria-label="毎日の5分"></textarea>
+  <p class="small">1行にひとつ書きます。</p>
+</section>
+
+<section>
+  <div hidden>
+  <h2>Googleカレンダーと同期</h2>
+  <p class="sub">ボタンを押すと、今日から4週間分の掃除の予定を終日の予定として入れます。もう一度押すと、このアプリが入れた予定を消してから入れ直すので、計画を変えたあとに押せば最新になります。アプリが入れた予定以外は触りません。</p>
+  <div class="bar"><button class="btn" id="sync">Googleカレンダーに入れる</button><span id="syncMsg" class="small" role="status"></span></div>
+  <p class="small" id="lastSync"></p>
+  </div>
+  <h2>予定の中身</h2>
+  <pre id="plan"></pre>
+  <div class="bar"><button class="btn lt" id="copy">文字でコピーする</button><span id="copied" class="small"></span></div>
+</section>
+</main>
+<footer class="wrap"><b id="cloud" hidden></b>計画とチェックは、このスマホ（このブラウザ）の中だけに保存されます。ほかの人には見えません。</footer>
+<div class="dlg" id="dlg" hidden><div><p>場所と曜日を最初の見本に戻します。チェックの記録は残ります。</p><div class="bar"><button class="btn" id="yes">戻す</button><button class="btn lt" id="no">やめる</button></div></div></div>
+
+<script>
+{
+const KEY='cleaning-plan-v1';
+const W=['日','月','火','水','木','金','土'];
+const SUP=()=>['食器用洗剤','お風呂用洗剤','トイレ用洗剤','スポンジ','ゴミ袋','排水口ネット','洗濯用洗剤'].map((n,i)=>({id:'s'+i,name:n,lv:1}));
+const DEF=()=>({days:[1,2,3,4,5,6,0],anchor:'2026-12-14',areas:[
+ {id:'a1',name:'キッチン',tasks:['コンロをふく','シンクをみがく','排水口ネットを替える']},
+ {id:'a2',name:'お風呂',tasks:['床と壁をこする','排水口の髪の毛をとる','鏡の水あかをとる']},
+ {id:'a3',name:'トイレ',tasks:['便器の中をみがく','床と壁をふく','タオルを替える']},
+ {id:'a4',name:'洗面所',tasks:['洗面台をみがく','鏡をふく','洗濯機まわりのほこりをとる']},
+ {id:'a5',name:'リビング',tasks:['床に掃除機をかける','テーブルとテレビ台をふく','おもちゃを片づける']},
+ {id:'a6',name:'玄関',tasks:['靴をそろえる','たたきを掃く','ドアノブをふく']},
+ {id:'a7',name:'寝室',tasks:['シーツを洗う','床に掃除機をかける','窓まわりのほこりをとる']},
+ {id:'a8',name:'冷蔵庫',tasks:['古いものを出す','棚をふく','ドアポケットをふく']},
+ {id:'a9',name:'バルコニー',m:1,tasks:['床を掃く','排水口のごみをとる','手すりをふく']},
+ {id:'a10',name:'窓',m:15,tasks:['窓ガラスをふく','サッシのほこりをとる','網戸をふく']},
+ {id:'a11',name:'カーテン',m:8,tasks:['カーテンを洗う','カーテンレールのほこりをとる']}],
+ daily:['食器を洗って片づける','床の物を拾う','テーブルをふく'],supplies:SUP(),log:{}});
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!Array.isArray(S.areas))S=DEF();
+S.log=S.log||{};
+if(!S.m2){for(const a of DEF().areas)if(!S.areas.some(x=>x.id===a.id))S.areas.push(a);S.m2=1}
+if(!S.m3){if(S.days.slice().sort().join()==='0,1,2,6')S.days=[1,2,3,4,5,6,0];S.m3=1}
+// 記録の形を「場所id:番号」に変える。バルコニーと窓は月1回にする
+if(!S.m4){for(const k in S.log){const e=S.log[k];if(e.a){const t={};for(const i in e.t)t[e.a+':'+i]=e.t[i];e.t=t;delete e.a}}
+  for(const a of S.areas){if(a.id==='a9'&&!a.m)a.m=1;if(a.id==='a10'&&!a.m)a.m=15}S.m4=1}
+if(!S.m5){if(!S.areas.some(x=>x.id==='a11'))S.areas.push(DEF().areas.find(x=>x.id==='a11'));S.m5=1}
+if(!S.supplies)S.supplies=SUP();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}push()};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const diff=(a,b)=>Math.round((pd(ds(a))-pd(ds(b)))/864e5);
+const jp=d=>(d.getMonth()+1)+'月'+d.getDate()+'日（'+W[d.getDay()]+'）';
+const today=()=>pd(ds(new Date()));
+let cur=today();
+const rot=()=>S.areas.filter(a=>!a.m);
+
+// その日に掃除する場所のリスト
+// 順番の場所：掃除する曜日だけを数えて、上から順番に回す
+// 月1回の場所：毎月その日（短い月は月末）に足す
+function areasFor(d){
+  const out=[],R=rot();
+  if(R.length&&S.days.includes(d.getDay())){
+    const a=pd(S.anchor);let n=0;
+    if(d>=a){for(let x=new Date(a);x<d;x=add(x,1))if(S.days.includes(x.getDay()))n++}
+    else{for(let x=new Date(d);x<a;x=add(x,1))if(S.days.includes(x.getDay()))n--}
+    out.push(R[((n%R.length)+R.length)%R.length]);
+  }
+  const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+  for(const a of S.areas)if(a.m&&Math.min(a.m,last)===d.getDate())out.push(a);
+  return out;
+}
+function entry(d){const k=ds(d);return S.log[k]||(S.log[k]={t:{},d:{}})}
+const chk=(d,ar,i)=>{const e=S.log[ds(d)];return !!(e&&e.t&&e.t[ar.id+':'+i])};
+const isDone=(d,ar)=>ar.tasks.length>0&&ar.tasks.every((_,i)=>chk(d,ar,i));
+const isQ=d=>{const e=S.log[ds(d)];return !!(e&&e.q)};
+// 5分モードの日は、各場所の最初のやることだけ
+const shown=(d,a)=>isQ(d)?a.tasks.slice(0,1).map((_,i)=>i):a.tasks.map((_,i)=>i);
+const dayDone=d=>{const L=areasFor(d);return L.length>0&&L.every(a=>a.tasks.length>0&&shown(d,a).every(i=>chk(d,a,i)))};
+// 連続記録：掃除の日を全部できた日が何日続いたか（お休みの日は数えず、続きも切れない）
+const START=pd('2026-12-14');
+function streaks(){
+  const t=today();let now=0,best=0,run=0;
+  for(let d=new Date(START);d<=t;d=add(d,1)){
+    if(!areasFor(d).length)continue;
+    if(dayDone(d)){run++;best=Math.max(best,run)}else if(ds(d)!==ds(t))run=0;
+  }
+  now=run;return[now,best];
+}
+function lastDone(ar){let best=null;for(const k in S.log)if((!best||k>best)&&isDone(pd(k),ar))best=k;return best}
+const cycle=()=>S.days.length?Math.ceil(rot().length/S.days.length*7):0;
+const limit=a=>a.m?31:(cycle()||7);
+function nextClean(d){for(let i=1;i<=40;i++){const x=add(d,i),l=areasFor(x);if(l.length)return[x,l]}return null}
+const names=l=>l.map(a=>a.name).join('・');
+
+function drawToday(){
+  const L=areasFor(cur),t=today(),off=diff(cur,t),q=isQ(cur);
+  const lbl=off===0?'今日':off===-1?'きのう':off===1?'あした':'';
+  let h=`<div class="nav"><button class="ic" id="prev" aria-label="前の日">‹</button><span class="d">${lbl?lbl+'・':''}${jp(cur)}</span>${off?'<button class="btn lt" id="back">今日へ</button>':''}<button class="ic" id="next" aria-label="次の日">›</button></div>`;
+  if(!L.length){
+    const nx=nextClean(cur);
+    h+=`<p class="area">お休みの日</p><p>場所の掃除はありません。「毎日の5分」だけやりましょう。</p>`+(nx?`<p class="small">次は ${jp(nx[0])}：${esc(names(nx[1]))}</p>`:'');
+  }else{
+    let all=0,c=0;for(const a of L)for(const i of shown(cur,a)){all++;if(chk(cur,a,i))c++}
+    h+=`<p class="area">${esc(names(L))}</p>`+(q?'<p class="quickon">今日は5分だけ。ひとつずつで十分です。</p>':'')+`<div class="prog"><i style="width:${all?c/all*100:0}%"></i></div><span class="small">${c} / ${all} できた</span>`;
+    for(const a of L){
+      if(L.length>1)h+=`<h3 style="margin:16px 0 0">${esc(a.name)}${a.m?'<span class="small">　月1回</span>':''}</h3>`;
+      h+=`<ul class="chk">${shown(cur,a).map(i=>`<li><label><input type="checkbox" data-a="${esc(a.id)}" data-t="${i}" ${chk(cur,a,i)?'checked':''}><span>${esc(a.tasks[i])}</span></label></li>`).join('')}</ul>`;
+    }
+    if(all&&c===all)h+=`<p class="done">${esc(names(L))}はぴかぴかです。おつかれさま！</p>`;
+    h+=`<div class="quick"><button class="btn lt" id="quick">${q?'ふつうに戻す':'忙しい日：今日は5分だけ'}</button></div>`;
+  }
+  const el=document.getElementById('today');el.innerHTML=h;
+  el.querySelector('#prev').onclick=()=>{cur=add(cur,-1);draw()};
+  el.querySelector('#next').onclick=()=>{cur=add(cur,1);draw()};
+  const b=el.querySelector('#back');if(b)b.onclick=()=>{cur=today();draw()};
+  const qb=el.querySelector('#quick');if(qb)qb.onclick=()=>{const e=entry(cur);if(e.q)delete e.q;else e.q=true;save();draw()};
+  el.querySelectorAll('[data-t]').forEach(c=>c.onchange=()=>{entry(cur).t[c.dataset.a+':'+c.dataset.t]=c.checked;save();draw()});
+}
+function drawStreak(){
+  const[n,b]=streaks();
+  document.getElementById('streak').innerHTML=`<b>${n}日</b><span>連続でできています</span><span class="small" style="width:100%">いちばん長く続いたのは${b}日。お休みの日は数えません。5分だけの日もできた日に入ります。</span>`;
+}
+const LV=['たっぷり','ふつう','少ない','なし'];
+function drawSup(){
+  const el=document.getElementById('sup');
+  el.innerHTML=S.supplies.map((s,i)=>`<div class="sp"><b>${esc(s.name)}</b><div class="lv">${LV.map((l,k)=>`<button data-s="${i}" data-l="${k}" class="${s.lv===k?'on'+(k>=2?' low':''):''}" aria-pressed="${s.lv===k}">${l}</button>`).join('')}</div><button class="ic" data-sx="${i}" aria-label="${esc(s.name)}を消す">×</button></div>`).join('')||'<p class="small">まだありません。下から追加できます。</p>';
+  el.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{S.supplies[+b.dataset.s].lv=+b.dataset.l;save();drawSup()});
+  el.querySelectorAll('[data-sx]').forEach(b=>b.onclick=()=>{S.supplies.splice(+b.dataset.sx,1);save();drawSup()});
+  const buy=S.supplies.filter(s=>s.lv>=2);
+  document.getElementById('buy').textContent=buy.length?buy.map(s=>'・'+s.name+'（'+LV[s.lv]+'）').join('\n'):'いま買うものはありません。';
+}
+function drawWeek(){
+  const t=today();let h='';
+  for(let i=0;i<7;i++){const d=add(t,i),L=areasFor(d);
+    h+=`<button data-o="${i}" class="${ds(d)===ds(cur)?'sel':''}"><b>${i===0?'今日':(d.getMonth()+1)+'/'+d.getDate()}</b><span class="${L.length?'':'off'}">${W[d.getDay()]}曜・${L.length?esc(names(L)):'お休み'}</span><span class="ok">${dayDone(d)?'済':''}</span></button>`}
+  const el=document.getElementById('week');el.innerHTML=h;
+  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{cur=add(t,+b.dataset.o);draw()});
+}
+function drawDaily(){
+  const e=S.log[ds(cur)];
+  document.getElementById('daily').innerHTML=S.daily.map((x,i)=>`<li><label><input type="checkbox" data-d="${i}" ${e&&e.d&&e.d[i]?'checked':''}><span>${esc(x)}</span></label></li>`).join('')||'<li class="small">下の「計画を変える」で追加できます。</li>';
+  document.querySelectorAll('[data-d]').forEach(c=>c.onchange=()=>{const e=entry(cur);e.d=e.d||{};e.d[c.dataset.d]=c.checked;save()});
+}
+function drawRows(){
+  const t=today();
+  document.getElementById('rows').innerHTML=S.areas.map(a=>{const l=lastDone(a),n=l?diff(t,pd(l)):null,lim=limit(a);
+    const w=n===null?100:Math.min(100,Math.max(4,n/(lim*2)*100));
+    return `<div class="row"><b>${esc(a.name)}</b><div class="b"><i class="${n===null||n>lim?'hot':''}" style="width:${w}%"></i></div><span class="n">${n===null?'まだ':n===0?'今日':n+'日前'}</span></div>`}).join('')+`<p class="small">順番の場所はひと回り約${cycle()||'-'}日、月1回の場所は31日が目安です。</p>`;
+}
+function drawDays(){
+  const el=document.getElementById('days');
+  el.innerHTML=[1,2,3,4,5,6,0].map(d=>`<button data-w="${d}" class="${S.days.includes(d)?'on':''}" aria-pressed="${S.days.includes(d)}">${W[d]}</button>`).join('');
+  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{const d=+b.dataset.w;S.days=S.days.includes(d)?S.days.filter(x=>x!==d):[...S.days,d];save();draw();drawDays()});
+}
+function drawEdit(){
+  const el=document.getElementById('edit');
+  el.innerHTML=S.areas.map((a,i)=>`<div class="card" data-i="${i}"><div class="h"><input type="text" data-k="name" value="${esc(a.name)}" aria-label="場所の名前"><button class="ic" data-mv="-1" aria-label="上へ">↑</button><button class="ic" data-mv="1" aria-label="下へ">↓</button><button class="ic" data-x aria-label="消す">×</button></div>
+<div class="freq"><button data-f="r" class="${a.m?'':'on'}">順番に回す</button><button data-f="m" class="${a.m?'on':''}">月1回</button>${a.m?`<label>毎月<input type="number" min="1" max="31" data-k="m" value="${a.m}" aria-label="毎月何日">日</label>`:''}</div>
+<textarea data-k="tasks" aria-label="${esc(a.name)}のやること">${esc(a.tasks.join('\n'))}</textarea><span class="small">やることは1行にひとつ</span></div>`).join('');
+  el.querySelectorAll('.card').forEach(c=>{const i=+c.dataset.i,a=S.areas[i];
+    c.querySelector('[data-k=name]').oninput=e=>{a.name=e.target.value;save();draw()};
+    c.querySelector('[data-k=tasks]').oninput=e=>{a.tasks=e.target.value.split('\n').map(s=>s.trim()).filter(Boolean);save();draw()};
+    const m=c.querySelector('[data-k=m]');if(m)m.onchange=()=>{a.m=Math.min(31,Math.max(1,parseInt(m.value)||1));m.value=a.m;save();draw()};
+    c.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{if(b.dataset.f==='m'){if(!a.m)a.m=1}else delete a.m;save();draw();drawEdit()});
+    c.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{const j=i+ +b.dataset.mv;if(j<0||j>=S.areas.length)return;[S.areas[i],S.areas[j]]=[S.areas[j],S.areas[i]];save();draw();drawEdit()});
+    c.querySelector('[data-x]').onclick=()=>{S.areas.splice(i,1);save();draw();drawEdit()};
+  });
+}
+function drawPlan(){
+  const t=today(),out=[];
+  for(let i=0;i<28;i++){const d=add(t,i);for(const a of areasFor(d))out.push(jp(d)+'　'+a.name+(a.m?'（月1回）':'')+'：'+a.tasks.join('、'))}
+  document.getElementById('plan').textContent=out.join('\n')||'掃除する曜日を選ぶと、ここに予定が出ます。';
+}
+function draw(){drawToday();drawStreak();drawWeek();drawDaily();drawRows();drawPlan();drawSup()}
+
+document.getElementById('add').onclick=()=>{S.areas.push({id:'a'+Date.now(),name:'新しい場所',tasks:['やることを書く']});save();draw();drawEdit();const c=document.querySelectorAll('.card input[data-k=name]');c[c.length-1].select()};
+const sn=document.getElementById('supName');
+const addSup=()=>{const n=sn.value.trim();if(!n)return;S.supplies.push({id:'s'+Date.now(),name:n,lv:1});sn.value='';save();drawSup()};
+document.getElementById('supAdd').onclick=addSup;sn.onkeydown=e=>{if(e.key==='Enter')addSup()};
+document.getElementById('buyCopy').onclick=async()=>{const m=document.getElementById('buyMsg');try{await navigator.clipboard.writeText(document.getElementById('buy').textContent);m.textContent='コピーしました'}catch(e){m.textContent='コピーできませんでした。文字を長押しして選んでください'}};
+const dlg=document.getElementById('dlg');
+document.getElementById('reset').onclick=()=>{dlg.hidden=false};
+document.getElementById('no').onclick=()=>{dlg.hidden=true};
+document.getElementById('yes').onclick=()=>{const d=DEF();d.log=S.log;d.m2=d.m3=d.m4=d.m5=1;d.supplies=S.supplies;S=d;save();dlg.hidden=true;draw();drawDays();drawEdit();drawDailyEdit()};
+const de=document.getElementById('dailyEdit');
+const drawDailyEdit=()=>{de.value=S.daily.join('\n')};
+de.oninput=()=>{S.daily=de.value.split('\n').map(s=>s.trim()).filter(Boolean);save();drawDaily()};
+document.getElementById('copy').onclick=async()=>{const m=document.getElementById('copied');try{await navigator.clipboard.writeText(document.getElementById('plan').textContent);m.textContent='コピーしました'}catch(e){m.textContent='コピーできませんでした。文字を長押しして選んでください'}};
+
+// Googleカレンダー同期：このアプリが入れた予定（説明欄に印あり）だけを消して、4週間分を入れ直す
+const MARK='お掃除計画アプリで作成';
+const URL_='https://claude.ai/artifact/WtyuMSsqqGZ3QeemAbDMTm';
+const CAL='Google Calendar';
+const sm=document.getElementById('syncMsg'),sb=document.getElementById('sync'),ls=document.getElementById('lastSync');
+const showLast=()=>{ls.textContent=S.lastSync?'最後に同期：'+S.lastSync:''};showLast();
+const payload=r=>{let p=r&&r.payload;if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){}}return p||{}};
+const t0=d=>ds(d)+'T00:00:00';
+function errText(e){
+  const c=e&&e.code;
+  if(c==='needs_reauth')return 'Googleカレンダーのログインが切れています。claude.aiの設定→コネクタでつなぎ直してください。';
+  if(c==='server_not_connected'||c==='selection_required')return 'Googleカレンダーがつながっていません。claude.aiの設定→コネクタで確認してください。';
+  if(c==='approval_required'||c==='not_in_manifest'||c==='consent_required')return 'カレンダーを使う許可が必要です。もう一度押して「許可」を選んでください。';
+  if(c==='blocked_by_policy')return 'この画面ではカレンダーが使えません。';
+  if(c==='server_unavailable')return 'カレンダーにつながりませんでした。少しあとでもう一度押してください。途中まで入っている場合も、押し直せば重なりません。';
+  return 'うまくいきませんでした（'+(c||'不明')+'）。もう一度押してみてください。';
+}
+sb.onclick=async()=>{
+  sb.disabled=true;sm.textContent='カレンダーにつないでいます…';
+  try{
+    const mcp=await claude.use('mcp');
+    if(!mcp){sm.textContent='この画面ではカレンダーにつなげません。claude.aiでこのアプリを開いて押してください。';return}
+    const t=today(),end=add(t,28);
+    // 1. このアプリが入れた予定を探す
+    let old=[],tok;
+    do{const r=await mcp.callTool(CAL,'list_events',Object.assign({startTime:t0(t),endTime:t0(end),fullText:MARK,pageSize:250},tok?{pageToken:tok}:{}),{cache:false});
+      const p=payload(r);for(const e of (p.events||[]))if(String(e.description||'').includes(MARK))old.push(e.id);tok=p.nextPageToken}while(tok);
+    // 2. 消す
+    let i=0;for(const id of old){sm.textContent=`前の予定を消しています（${++i}/${old.length}）`;await mcp.callTool(CAL,'delete_event',{eventId:id,notificationLevel:'NONE'})}
+    // 3. 入れる
+    const days=[];for(let k=0;k<28;k++){const d=add(t,k),L=areasFor(d);if(L.length)days.push([d,L])}
+    i=0;for(const[d,L]of days){sm.textContent=`予定を入れています（${++i}/${days.length}）`;
+      const desc=L.map(a=>a.name+(a.m?'（月1回）':'')+'：'+a.tasks.join('、')).join('\n')+(S.daily.length?'\n毎日の5分：'+S.daily.join('、'):'')+'\n\nアプリ：'+URL_+'\n（'+MARK+'）';
+      await mcp.callTool(CAL,'create_event',{summary:'🧽今日の掃除: '+names(L),allDay:true,startTime:t0(d),endTime:t0(add(d,1)),description:desc,availability:'AVAILABILITY_FREE',colorId:'8',useDefaultReminders:false,notificationLevel:'NONE'})}
+    const n=new Date();S.lastSync=jp(n)+' '+n.getHours()+':'+pad(n.getMinutes());save();showLast();
+    sm.textContent=`できました。${days.length}日分を入れました。`;
+  }catch(e){sm.textContent=errText(e)}
+  finally{sb.disabled=false}
+};
+
+draw();drawDays();drawEdit();drawDailyEdit();
+
+// アカウントに保存：スマホとパソコンで同じ内容にする
+// 計画は plan、チェックの記録は月ごとに log-YYYY-MM という文書に入れる
+let cloud=null,uid=null,timer=null,busy=false;const sent={};
+const cl=document.getElementById('cloud');
+const setCloud=s=>{cl.textContent={ok:'アカウントに保存済み',saving:'保存しています…',err:'アカウントに保存できませんでした。この端末の中には残っています。',off:'この画面ではアカウントに保存できません。claude.aiで開くと保存されます。',slow:'保存先につながるのに時間がかかっています…'}[s]||''};
+const path=k=>'data/users/'+uid+'/'+k;
+function parts(){const plan=Object.assign({},S);delete plan.log;const out={plan:JSON.stringify(plan)};
+  for(const k in S.log){const m='log-'+k.slice(0,7);(out[m]=out[m]||{})[k]=S.log[k]}
+  for(const k in out)if(k!=='plan')out[k]=JSON.stringify(out[k]);return out}
+function push(){
+  if(!cloud)return;clearTimeout(timer);setCloud('saving');
+  timer=setTimeout(async()=>{timer=null;const all=parts();let bad=false;
+    for(const k in all){if(sent[k]===all[k])continue;
+      try{await cloud.doc(path(k)).set({j:all[k]});sent[k]=all[k]}catch(e){bad=true}}
+    setCloud(bad?'err':'ok')},800);
+}
+function months(){const out=[];let d=new Date(2026,11,1);const end=add(today(),40);while(d<=end){out.push('log-'+d.getFullYear()+'-'+pad(d.getMonth()+1));d=new Date(d.getFullYear(),d.getMonth()+1,1)}return out}
+async function pull(){
+  if(busy||timer)return;busy=true;
+  const slow=setTimeout(()=>setCloud('slow'),10000);
+  try{
+    if(!window.claude){setCloud('off');return}
+    const db=await claude.use('db'),u=await claude.use('user');
+    if(!db||!u){setCloud('off');return}
+    uid=uid||await u.id();if(!uid){setCloud('off');return}
+    const ms=months();
+    const [p,...ls]=await Promise.all([db.doc(path('plan')).get(),...ms.map(m=>db.doc(path(m)).get())]);
+    if(p.exists){const j=p.data().j;const r=JSON.parse(j);r.log=S.log;if(!r.supplies)r.supplies=S.supplies||SUP();S=r;sent.plan=j}
+    else if(p.metadata&&p.metadata.fromCache){setCloud('err');return}
+    ls.forEach((s,i)=>{if(!s.exists)return;const j=s.data().j;sent[ms[i]]=j;const rl=JSON.parse(j);
+      for(const k in rl){const a=S.log[k]||{},b=rl[k];S.log[k]=Object.assign({},a,b,{t:Object.assign({},a.t,b.t),d:Object.assign({},a.d,b.d)})}});
+    cloud=db;
+    try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+    const ae=document.activeElement,typing=ae&&/INPUT|TEXTAREA/.test(ae.tagName)&&ae.type!=='checkbox';
+    draw();drawDays();if(!typing){drawEdit();drawDailyEdit()}showLast();
+    push();setCloud('ok');
+  }catch(e){setCloud('err')}
+  finally{clearTimeout(slow);busy=false}
+}
+pull();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});
+}
+</script>
+</body>
+</html>
