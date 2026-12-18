@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1000日記録</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="1000日記録">
+<meta name="theme-color" content="#f6efe6">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#17140f);--ink:light-dark(#2b2118,#f6ecd9);--mute:light-dark(#6d6253,#b7aa94);
+--sun:light-dark(#ffd35c,#3a2f12);--sunink:light-dark(#2b2118,#fff1c9);
+--coral:light-dark(#f2543f,#ff8a78);--cell:light-dark(rgba(255,255,255,.65),rgba(255,255,255,.08));
+--mile:light-dark(#fff4cf,#5a4a1c);--card:light-dark(#fff,#221e17);--line:light-dark(#ece4d4,#3a3328)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+header{background:var(--sun);color:var(--sunink);padding:28px 0 32px}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0 0 6px;font-weight:900}
+.lead{margin:0 0 18px;max-width:40em}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:28px;align-items:start}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+form{display:flex;flex-wrap:wrap;gap:10px 14px;margin-bottom:18px}
+label.f{display:flex;flex-direction:column;font-size:14px;font-weight:700;gap:4px}
+input,textarea{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid transparent;background:var(--card);color:var(--ink);min-height:44px}
+input:focus-visible,textarea:focus-visible,button:focus-visible,.addbtn:focus-within{outline:3px solid var(--coral);outline-offset:2px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--cell);border-radius:16px;padding:12px 14px}
+.stat b{display:block;white-space:nowrap;font-size:clamp(22px,3.2vw,34px);line-height:1.1;font-weight:900}
+.stat span{font-size:13px}
+.stat.hot b{color:var(--coral)}
+.board{display:grid;grid-template-columns:repeat(40,minmax(0,1fr));gap:2px}
+@media(max-width:600px){.board{grid-template-columns:repeat(25,minmax(0,1fr))}}
+.board i{aspect-ratio:1;border-radius:3px;background:var(--cell);cursor:pointer}
+.board i.m{background:var(--mile)}
+.board i.on{background:var(--coral)}
+.board i.t{outline:2px solid var(--sunink);outline-offset:0}
+.board i.past:not(.on):not(.m){background:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.16))}
+.cap{font-size:13px;margin:8px 0 0}
+button,.addbtn{font:inherit;font-weight:700;min-height:44px;padding:10px 18px;border-radius:999px;border:0;cursor:pointer;background:var(--ink);color:var(--bg)}
+button.sub{background:transparent;color:inherit;border:2px solid currentColor}
+button.del{background:transparent;color:var(--coral);border:2px solid var(--coral)}
+.addbtn{display:inline-flex;align-items:center;gap:8px;background:var(--coral);color:#fff}
+.addbtn input{position:absolute;opacity:0;width:1px;height:1px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:22px 0 6px}
+.note{color:var(--mute);font-size:14px;margin:0}
+#drop.over{outline:3px dashed var(--coral);outline-offset:6px;border-radius:12px}
+h2{font-size:clamp(24px,3.5vw,32px);line-height:1.1;margin:32px 0 8px}
+h3{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--line)}
+h3 small{font-weight:500;color:var(--mute);font-size:14px;margin-left:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;scroll-margin-top:20px}
+.card.flash{border-color:var(--coral)}
+.card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--line)}
+.card .b{padding:10px 12px 12px;display:flex;flex-direction:column;gap:2px;flex:1}
+.card .d{font-size:22px;font-weight:900;line-height:1.15}
+.card .d small{font-size:13px;font-weight:500;color:var(--mute);margin-left:4px}
+.card .w{font-size:13px;color:var(--mute)}
+.card .tag{align-self:flex-start;font-size:12px;font-weight:700;background:var(--sun);color:var(--sunink);padding:2px 8px;border-radius:999px;margin-top:2px}
+.card .memo{font-size:14px;margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.card button{margin-top:auto;align-self:flex-start;min-height:40px;padding:6px 14px;font-size:14px;margin-top:8px}
+.empty{border:2px dashed var(--line);border-radius:18px;padding:28px 20px;text-align:center}
+.empty p{margin:0 0 14px}
+.samplebar{background:var(--mile);border-radius:14px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:16px}
+dialog{border:0;border-radius:20px;padding:22px;max-width:440px;width:calc(100% - 32px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog img{width:100%;max-height:240px;object-fit:contain;border-radius:12px;background:var(--line)}
+dialog .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;justify-content:space-between}
+dialog label.f{margin-top:12px}
+dialog input,dialog textarea{border-color:var(--line)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:999px;display:none;align-items:center;gap:10px;z-index:9;max-width:calc(100% - 24px)}
+#toast.show{display:flex}
+#toast button{background:var(--coral);color:#fff;min-height:36px;padding:4px 14px}
+footer{margin-top:48px;background:var(--sun);color:var(--sunink);padding:24px 0;font-size:14px}
+footer p{margin:0 0 6px;max-width:60em}
+@media(prefers-reduced-motion:no-preference){.card{transition:border-color .3s}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap top">
+  <div>
+   <h1>1000日記録</h1>
+   <p class="lead">誕生日を入れて写真を選ぶと、撮影日から「生後何日」かを自動で数えて、1000日分のアルバムに並べます。</p>
+   <form id="setup">
+    <label class="f">名前（なくてもOK）<input id="nm" type="text" maxlength="20" placeholder="例：なぎ" autocomplete="off"></label>
+    <label class="f">誕生日<input id="bd" type="date"></label>
+   </form>
+   <div class="stats">
+    <div class="stat hot"><span id="sTodayL">今日は生後</span><b id="sToday">—</b></div>
+    <div class="stat"><span>写真がある日</span><b id="sDays">0</b></div>
+    <div class="stat"><span id="sLeftL">1000日目まで</span><b id="sLeft">—</b></div>
+   </div>
+   <div class="bar" id="drop">
+    <label class="addbtn">＋ 写真を追加<input id="file" type="file" accept="image/*" multiple></label>
+    <span class="note" id="busy">ここに写真をドラッグしてもOK</span>
+   </div>
+  </div>
+  <div>
+   <div class="board" id="board" aria-label="1000日のマス。色のついたマスは写真がある日"></div>
+   <p class="cap">1マス＝1日。左上が生まれた日、右下が1000日目。赤いマスは写真がある日、薄い黄色は100日ごとの節目、枠のついたマスが今日です。マスを押すとその日の写真へ移動します。</p>
+  </div>
+ </div>
+</header>
+
+<main class="wrap">
+ <div id="sampleBar" class="samplebar" hidden>
+  <span>いま表示しているのは見本です（保存されません）。</span>
+  <button class="sub" id="endSample" type="button">見本を消して自分の写真で始める</button>
+ </div>
+ <h2 id="albumTitle">アルバム</h2>
+ <div id="album"></div>
+</main>
+
+<footer>
+ <div class="wrap">
+  <p>写真はこの端末のブラウザの中だけで処理・保存します。インターネット上には送りません。</p>
+  <p>撮影日は写真に記録された撮影日時（Exif）から読み取ります。読み取れないときはファイルの日付を使うので、違っていたら写真の「編集」から直せます。</p>
+  <p>ブラウザのデータを消すと、ここに入れた写真も消えます。元の写真は端末に残ります。</p>
+ </div>
+</footer>
+
+<dialog id="dlg">
+ <form id="edit" method="dialog">
+  <img id="eImg" alt="">
+  <label class="f">撮影日<input id="eDate" type="date" required></label>
+  <label class="f">ひとことメモ<textarea id="eMemo" rows="3" maxlength="200" placeholder="例：はじめて寝返りした日"></textarea></label>
+  <div class="row">
+   <button class="del" type="button" id="eDel">この写真を消す</button>
+   <span style="display:flex;gap:10px"><button class="sub" type="button" id="eCancel">やめる</button><button type="submit">保存</button></span>
+  </div>
+ </form>
+</dialog>
+
+<div id="toast" role="status"><span id="tMsg"></span><button type="button" id="tUndo" hidden>元に戻す</button></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const DOW='日月火水木金土';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parts=s=>s.split('-').map(Number);
+const utc=s=>{const[y,m,d]=parts(s);return Date.UTC(y,m-1,d)};
+const dayN=(birth,s)=>Math.round((utc(s)-utc(birth))/864e5);
+const addDays=(s,n)=>{const d=new Date(utc(s)+n*864e5);return `${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())}`};
+const jp=s=>{const[y,m,d]=parts(s);const w=new Date(utc(s)).getUTCDay();return `${y}年${m}月${d}日（${DOW[w]}）`};
+const months=(b,s)=>{const[y1,m1,d1]=parts(b),[y2,m2,d2]=parts(s);let m=(y2-y1)*12+(m2-m1);if(d2<d1)m--;return m};
+const ageL=m=>m<12?`${m}か月`:`${Math.floor(m/12)}歳${m%12?m%12+'か月':''}`;
+const today=()=>ymd(new Date());
+
+let state={name:'',birth:'',photos:[],sample:false};
+let db=null,undo=null,editing=null;
+
+/* ---- 保存（この端末のブラウザの中だけ） ---- */
+function openDB(){return new Promise(r=>{try{const q=indexedDB.open('sennichi-kiroku',1);q.onupgradeneeded=()=>{const d=q.result;d.createObjectStore('photos',{keyPath:'id'});d.createObjectStore('kv')};q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}})}
+function run(store,mode,fn){return new Promise(res=>{if(!db)return res(null);try{const t=db.transaction(store,mode);const q=fn(t.objectStore(store));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>res(null)}catch(e){res(null)}})}
+const savePhoto=p=>state.sample?null:run('photos','readwrite',s=>s.put({id:p.id,date:p.date,src:p.src,memo:p.memo,blob:p.blob,added:p.added}));
+const dropPhoto=id=>run('photos','readwrite',s=>s.delete(id));
+const saveSettings=()=>state.sample?null:run('kv','readwrite',s=>s.put({name:state.name,birth:state.birth},'settings'));
+
+/* ---- 撮影日の読み取り（Exif） ---- */
+function jpegDate(v){
+ if(v.getUint16(0)!==0xFFD8)return null;
+ let o=2;
+ while(o+4<v.byteLength){
+  const mk=v.getUint16(o);if((mk&0xFF00)!==0xFF00)return null;
+  const len=v.getUint16(o+2);
+  if(mk===0xFFE1&&v.getUint32(o+4)===0x45786966)return tiffDate(v,o+10);
+  o+=2+len;
+ }
+ return null;
+}
+function tiffDate(v,t){
+ const le=v.getUint16(t)===0x4949;
+ const g16=p=>v.getUint16(p,le),g32=p=>v.getUint32(p,le);
+ const find=(p,tag)=>{const n=g16(p);for(let i=0;i<n;i++){const e=p+2+i*12;if(g16(e)===tag)return g32(e+8)}return null};
+ const str=off=>{let s='';for(let i=0;i<19;i++)s+=String.fromCharCode(v.getUint8(t+off+i));return s};
+ const i0=t+g32(t+4);let raw=null;
+ const ex=find(i0,0x8769);
+ if(ex!=null){const o=find(t+ex,0x9003);if(o!=null)raw=str(o)}
+ if(!raw){const o=find(i0,0x0132);if(o!=null)raw=str(o)}
+ return raw;
+}
+async function shotDate(file){
+ try{
+  const buf=await file.slice(0,262144).arrayBuffer();
+  let raw=null;
+  try{raw=jpegDate(new DataView(buf))}catch(e){}
+  if(!raw){const m=new TextDecoder('latin1').decode(new Uint8Array(buf)).match(/\d{4}:\d\d:\d\d \d\d:\d\d:\d\d/);if(m)raw=m[0]}
+  const m=raw&&raw.match(/^(\d{4}):(\d\d):(\d\d)/);
+  if(m&&+m[1]>1990&&+m[2]>0)return{date:`${m[1]}-${m[2]}-${m[3]}`,src:'exif'};
+ }catch(e){}
+ return{date:ymd(new Date(file.lastModified||Date.now())),src:'file'};
+}
+
+/* ---- 写真を小さくして保存（容量節約） ---- */
+async function shrink(file){
+ const url=URL.createObjectURL(file);
+ try{
+  const img=new Image();img.src=url;await img.decode();
+  const k=Math.min(1,1200/Math.max(img.naturalWidth,img.naturalHeight));
+  const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  return await new Promise(r=>c.toBlob(r,'image/jpeg',.85));
+ }finally{URL.revokeObjectURL(url)}
+}
+
+async function addFiles(files){
+ if(state.sample)endSample();
+ files=[...files].filter(f=>f.type.startsWith('image/')||/\.(heic|heif)$/i.test(f.name));
+ if(!files.length)return;
+ let ok=0,ng=0,i=0;
+ for(const f of files){
+  $('busy').textContent=`読み込み中… ${++i} / ${files.length}`;
+  try{
+   const {date,src}=await shotDate(f);
+   const blob=await shrink(f);
+   const p={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),date,src,memo:'',blob,added:Date.now(),url:URL.createObjectURL(blob)};
+   state.photos.push(p);await savePhoto(p);ok++;
+  }catch(e){ng++}
+ }
+ $('busy').textContent='ここに写真をドラッグしてもOK';
+ render();
+ toast(`${ok}枚追加しました`+(ng?`。${ng}枚は読み込めませんでした（iPhoneのHEIC写真はSafariで選ぶと読めます）`:''));
+}
+
+/* ---- 表示 ---- */
+function milestone(d,date){
+ if(d===0)return'生まれた日';
+ if(d===999)return'1000日目';
+ const[y1,m1,d1]=parts(state.birth),[y2,m2,d2]=parts(date);
+ if(m1===m2&&d1===d2&&y2>y1)return`${y2-y1}歳の誕生日`;
+ if((d+1)%100===0)return`${d+1}日目`;
+ return'';
+}
+function render(){
+ const b=state.birth,t=today();
+ const ps=[...state.photos].sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:x.added-y.added);
+ const days=new Set(b?ps.map(p=>dayN(b,p.date)).filter(d=>d>=0&&d<1000):[]);
+ const tn=b?dayN(b,t):null;
+ const who=state.name?`${state.name}は`:'';
+ $('sTodayL').textContent=b?(tn<0?'生まれるまで':`今日の${who}生後`):'誕生日を入れてください';
+ $('sToday').textContent=b?(tn<0?`あと${-tn}日`:`${tn}日`):'—';
+ $('sDays').textContent=`${days.size}日`;
+ if(b){const end=addDays(b,999);const left=dayN(t,end);
+  $('sLeft').textContent=left>0?`${left}日`:'達成！';
+  $('sLeftL').textContent=`1000日目（${end.replace(/-/g,'/').replace(/\/0/g,'/')}）まであと`;
+ }else{$('sLeft').textContent='—';$('sLeftL').textContent='1000日目まで'}
+ let h='';
+ for(let d=0;d<1000;d++){
+  const c=[days.has(d)?'on':'',(d+1)%100===0||d===0?'m':'',tn===d?'t':'',tn!=null&&d<tn?'past':''].join(' ');
+  const tip=b?`生後${d}日（${d+1}日目）${jp(addDays(b,d))}`:`生後${d}日`;
+  h+=`<i class="${c}" data-d="${d}" title="${tip}"></i>`;
+ }
+ $('board').innerHTML=h;
+ $('albumTitle').textContent=state.name?`${state.name}の1000日アルバム`:'1000日アルバム';
+ if(!ps.length){
+  $('album').innerHTML=`<div class="empty"><p>まだ写真がありません。上の「写真を追加」から選ぶと、撮影日の順に並びます。</p><button type="button" id="trySample" class="sub">見本を見てみる</button></div>`;
+  return;
+ }
+ if(!b){$('album').innerHTML=`<div class="empty"><p>写真が${ps.length}枚入っています。誕生日を入れると「生後何日」が出て、月ごとに並びます。</p></div>`;return}
+ const groups=new Map();
+ for(const p of ps){
+  const d=dayN(b,p.date);
+  const k=d<0?'pre':d>999?'post':'m'+months(b,p.date);
+  if(!groups.has(k))groups.set(k,[]);groups.get(k).push(p);
+ }
+ let out='',seen=new Set();
+ for(const[k,list]of groups){
+  const title=k==='pre'?'生まれる前':k==='post'?'1000日より後':(()=>{const m=+k.slice(1);return m===0?'生まれてから1か月まで':`${ageL(m)}のころ`})();
+  out+=`<h3>${esc(title)}<small>${list.length}枚</small></h3><div class="grid">`;
+  for(const p of list){
+   const d=dayN(b,p.date);const ms=d>=0&&d<1000?milestone(d,p.date):'';
+   const anchor=!seen.has(d)?` id="day-${d}"`:'';seen.add(d);
+   out+=`<article class="card"${anchor}><img src="${p.url}" alt="${esc(d>=0?'生後'+d+'日の写真':'写真')}" loading="lazy"><div class="b">
+   <div class="d">${d>=0?`生後${d}日<small>${d+1}日目</small>`:`あと${-d}日で誕生`}</div>
+   <div class="w">${jp(p.date)}${p.src==='exif'?'':'・日付は推定'}</div>
+   ${ms?`<span class="tag">${esc(ms)}</span>`:''}
+   ${p.memo?`<p class="memo">${esc(p.memo)}</p>`:''}
+   <button type="button" class="sub" data-edit="${esc(p.id)}">編集</button></div></article>`;
+  }
+  out+='</div>';
+ }
+ $('album').innerHTML=out;
+}
+
+let tt=null;
+function toast(msg,undoFn){
+ $('tMsg').textContent=msg;undo=undoFn||null;$('tUndo').hidden=!undoFn;
+ $('toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>{$('toast').classList.remove('show');undo=null},undoFn?7000:4000);
+}
+
+/* ---- 見本 ---- */
+function sampleImg(d,hue){
+ const c=document.createElement('canvas');c.width=640;c.height=480;const x=c.getContext('2d');
+ x.fillStyle=`hsl(${hue} 80% 82%)`;x.fillRect(0,0,640,480);
+ x.fillStyle=`hsl(${(hue+40)%360} 85% 70%)`;x.beginPath();x.arc(470,150,90,0,7);x.fill();
+ x.fillStyle=`hsl(${hue} 45% 40%)`;x.fillRect(0,360,640,120);
+ x.fillStyle='#fff';x.beginPath();x.arc(220,300,70+Math.min(d,900)/20,0,7);x.fill();
+ x.fillStyle='#2b2118';x.font='bold 44px sans-serif';x.fillText(`見本 生後${d}日`,40,80);
+ return new Promise(r=>c.toBlob(r,'image/jpeg',.8));
+}
+async function startSample(){
+ state.sample=true;
+ const t=today();const birth=addDays(t,-430);
+ state.saved={name:state.name,birth:state.birth};
+ state.name='みほん';state.birth=birth;
+ const memos={0:'生まれてきてくれてありがとう',99:'お食い初め',180:'はじめての寝返り',365:'1歳のお誕生日',400:'ひとりで3歩あるいた'};
+ const ds=[0,3,14,30,45,60,99,120,150,180,210,240,270,300,330,365,380,400,420];
+ state.photos=[];
+ for(const d of ds){const blob=await sampleImg(d,(d*7)%360);state.photos.push({id:'s'+d,date:addDays(birth,d),src:'exif',memo:memos[d]||'',blob,added:d,url:URL.createObjectURL(blob)})}
+ $('nm').value=state.name;$('bd').value=state.birth;$('sampleBar').hidden=false;render();
+}
+function endSample(){
+ state.photos.forEach(p=>URL.revokeObjectURL(p.url));
+ state.sample=false;state.photos=[];state.name=state.saved.name;state.birth=state.saved.birth;
+ $('nm').value=state.name;$('bd').value=state.birth;$('sampleBar').hidden=true;render();
+}
+
+/* ---- 操作 ---- */
+$('bd').addEventListener('change',()=>{state.birth=$('bd').value;saveSettings();render()});
+$('nm').addEventListener('input',()=>{state.name=$('nm').value.trim();saveSettings();render()});
+$('setup').addEventListener('submit',e=>e.preventDefault());
+$('file').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});
+const dz=document.body;
+dz.addEventListener('dragover',e=>{e.preventDefault();$('drop').classList.add('over')});
+dz.addEventListener('dragleave',e=>{if(!e.relatedTarget)$('drop').classList.remove('over')});
+dz.addEventListener('drop',e=>{e.preventDefault();$('drop').classList.remove('over');addFiles(e.dataTransfer.files)});
+$('endSample').addEventListener('click',endSample);
+$('board').addEventListener('click',e=>{
+ const d=e.target.dataset&&e.target.dataset.d;if(d==null)return;
+ const el=$('day-'+d);
+ if(el){el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1500)}
+ else toast(state.birth?`生後${d}日（${jp(addDays(state.birth,+d))}）の写真はまだありません`:`誕生日を入れると日付が出ます`);
+});
+$('album').addEventListener('click',e=>{
+ if(e.target.id==='trySample')return startSample();
+ const id=e.target.dataset&&e.target.dataset.edit;if(!id)return;
+ editing=state.photos.find(p=>p.id===id);if(!editing)return;
+ $('eImg').src=editing.url;$('eDate').value=editing.date;$('eMemo').value=editing.memo||'';
+ $('dlg').showModal();
+});
+$('eCancel').addEventListener('click',()=>$('dlg').close());
+$('edit').addEventListener('submit',e=>{
+ e.preventDefault();if(!editing||!$('eDate').value)return;
+ if(editing.date!==$('eDate').value)editing.src='manual';
+ editing.date=$('eDate').value;editing.memo=$('eMemo').value.trim();
+ savePhoto(editing);$('dlg').close();render();toast('保存しました');
+});
+$('eDel').addEventListener('click',()=>{
+ const p=editing;if(!p)return;
+ state.photos=state.photos.filter(x=>x!==p);dropPhoto(p.id);$('dlg').close();render();
+ toast('写真を消しました',()=>{state.photos.push(p);savePhoto(p);render()});
+});
+$('tUndo').addEventListener('click',()=>{if(undo)undo();undo=null;$('toast').classList.remove('show')});
+
+/* ---- 起動 ---- */
+(async()=>{
+ render();
+ db=await openDB();
+ const s=await run('kv','readonly',st=>st.get('settings'));
+ if(s){state.name=s.name||'';state.birth=s.birth||'';$('nm').value=state.name;$('bd').value=state.birth}
+ const list=await run('photos','readonly',st=>st.getAll());
+ if(list&&!state.sample)state.photos=list.map(p=>({...p,url:URL.createObjectURL(p.blob)}));
+ if(!db)toast('このブラウザでは保存ができないため、閉じると写真は消えます');
+ render();
+})();
+}
+</script>
+</body>
+</html>
