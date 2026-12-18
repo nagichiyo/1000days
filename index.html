@@ -73,6 +73,18 @@ h3 small{font-weight:500;color:var(--mute);font-size:14px;margin-left:8px}
 .samplebar{background:var(--mile);border-radius:14px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:16px}
 dialog{border:0;border-radius:20px;padding:22px;max-width:440px;width:calc(100% - 32px);background:var(--card);color:var(--ink)}
 dialog::backdrop{background:rgba(0,0,0,.45)}
+.card img{cursor:zoom-in}
+#viewer{max-width:none;width:100vw;height:100dvh;max-height:none;margin:0;padding:0;border-radius:0;background:#000;color:#fff}
+#viewer::backdrop{background:#000}
+#viewer .vw{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;touch-action:pan-y}
+#viewer img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:0;background:none}
+#viewer .vcap{position:absolute;left:0;right:0;bottom:0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.7));font-size:15px;line-height:1.5}
+#viewer .vcap b{font-size:20px}
+#viewer button{position:absolute;background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:999px;width:48px;height:48px;min-height:48px;padding:0;font-size:24px;line-height:48px}
+#vClose{top:calc(12px + env(safe-area-inset-top));right:12px}
+#vPrev{left:10px;top:50%;transform:translateY(-50%)}
+#vNext{right:10px;top:50%;transform:translateY(-50%)}
+
 dialog img{width:100%;max-height:240px;object-fit:contain;border-radius:12px;background:var(--line)}
 dialog .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;justify-content:space-between}
 dialog label.f{margin-top:12px}
@@ -129,6 +141,15 @@ footer p{margin:0 0 6px;max-width:60em}
  </div>
 </footer>
 
+<dialog id="viewer" aria-label="写真を大きく見る">
+ <div class="vw" id="vWrap">
+  <img id="vImg" alt="">
+  <div class="vcap" id="vCap"></div>
+  <button type="button" id="vPrev" aria-label="前の写真">‹</button>
+  <button type="button" id="vNext" aria-label="次の写真">›</button>
+  <button type="button" id="vClose" aria-label="閉じる">×</button>
+ </div>
+</dialog>
 <dialog id="dlg">
  <form id="edit" method="dialog">
   <img id="eImg" alt="">
@@ -283,7 +304,7 @@ function render(){
   for(const p of list){
    const d=dayN(b,p.date);const ms=d>=0&&d<1000?milestone(d,p.date):'';
    const anchor=!seen.has(d)?` id="day-${d}"`:'';seen.add(d);
-   out+=`<article class="card"${anchor}><img src="${p.url}" alt="${esc(d>=0?'生後'+d+'日の写真':'写真')}" loading="lazy"><div class="b">
+   out+=`<article class="card"${anchor}><img src="${p.url}" data-view="${esc(p.id)}" alt="${esc(d>=0?'生後'+d+'日の写真':'写真')}" loading="lazy"><div class="b">
    <div class="d">${d>=0?`生後${d}日<small>${d+1}日目</small>`:`あと${-d}日で誕生`}</div>
    <div class="w">${jp(p.date)}${p.src==='exif'?'':'・日付は推定'}</div>
    ${ms?`<span class="tag">${esc(ms)}</span>`:''}
@@ -346,6 +367,7 @@ $('board').addEventListener('click',e=>{
 });
 $('album').addEventListener('click',e=>{
  if(e.target.id==='trySample')return startSample();
+ if(e.target.dataset&&e.target.dataset.view)return openViewer(e.target.dataset.view);
  const id=e.target.dataset&&e.target.dataset.edit;if(!id)return;
  editing=state.photos.find(p=>p.id===id);if(!editing)return;
  $('eImg').src=editing.url;$('eDate').value=editing.date;$('eMemo').value=editing.memo||'';
@@ -376,6 +398,31 @@ $('tUndo').addEventListener('click',()=>{if(undo)undo();undo=null;$('toast').cla
  if(!db)toast('このブラウザでは保存ができないため、閉じると写真は消えます');
  render();
 })();
+
+// 写真を大きく見る
+let vIds=[],vAt=0;
+function showViewer(){
+ const p=state.photos.find(x=>x.id===vIds[vAt]);if(!p)return;
+ const b=state.birth,d=b?dayN(b,p.date):null;
+ $('vImg').src=p.url;$('vImg').alt=d!=null&&d>=0?'生後'+d+'日の写真':'写真';
+ $('vCap').innerHTML=(d!=null?`<b>${d>=0?'生後'+d+'日':'あと'+(-d)+'日で誕生'}</b>　`:'')+esc(jp(p.date))+(p.memo?'<br>'+esc(p.memo):'');
+ $('vPrev').hidden=vAt<=0;$('vNext').hidden=vAt>=vIds.length-1;
+}
+function openViewer(id){
+ vIds=[...document.querySelectorAll('#album [data-view]')].map(x=>x.dataset.view);
+ vAt=Math.max(0,vIds.indexOf(id));showViewer();$('viewer').showModal();
+}
+function vMove(n){const t=vAt+n;if(t<0||t>=vIds.length)return;vAt=t;showViewer()}
+$('vPrev').addEventListener('click',e=>{e.stopPropagation();vMove(-1)});
+$('vNext').addEventListener('click',e=>{e.stopPropagation();vMove(1)});
+$('vClose').addEventListener('click',e=>{e.stopPropagation();$('viewer').close()});
+$('vWrap').addEventListener('click',e=>{if(e.target.id==='vWrap'||e.target.id==='vImg')$('viewer').close()});
+let vX=null;
+$('vWrap').addEventListener('touchstart',e=>{vX=e.touches[0].clientX},{passive:true});
+$('vWrap').addEventListener('touchend',e=>{if(vX==null)return;const dx=e.changedTouches[0].clientX-vX;vX=null;if(Math.abs(dx)>50){vMove(dx<0?1:-1);vSwiped=true;setTimeout(()=>vSwiped=false,350)}},{passive:true});
+let vSwiped=false;
+$('viewer').addEventListener('click',e=>{if(vSwiped)e.stopPropagation()},true);
+document.addEventListener('keydown',e=>{if(!$('viewer').open)return;if(e.key==='ArrowLeft')vMove(-1);if(e.key==='ArrowRight')vMove(1)});
 }
 </script>
 </body>
