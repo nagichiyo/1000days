@@ -132,8 +132,9 @@ footer{padding:26px 0 40px;color:var(--mute);font-size:14px}
 
 <section>
   <h2>計画を変える</h2>
-  <p class="sub">掃除する曜日を選び、場所とやることを書きます。「順番に回す」場所は上から順番に1日1か所、「月1回」の場所は毎月決めた日に出てきます。</p>
-  <h3>掃除する曜日</h3>
+  <p class="sub">順番に回す曜日を選び、場所とやることを書きます。「順番に回す」場所は上から順番に1日1か所、「月1回」の場所は毎月決めた日に出てきます。</p>
+  <h3>順番に回す曜日</h3>
+  <p class="small">選ばなかった曜日は「自由掃除日」になります。</p>
   <div class="chips" id="days"></div>
   <div class="edit" id="edit"></div>
   <div class="bar"><button class="btn" id="add">場所を追加</button><button class="btn lt" id="reset">最初の見本に戻す</button></div>
@@ -162,7 +163,7 @@ footer{padding:26px 0 40px;color:var(--mute);font-size:14px}
 const KEY='cleaning-plan-v1';
 const W=['日','月','火','水','木','金','土'];
 const SUP=()=>['食器用洗剤','お風呂用洗剤','トイレ用洗剤','スポンジ','ゴミ袋','排水口ネット','洗濯用洗剤'].map((n,i)=>({id:'s'+i,name:n,lv:1}));
-const DEF=()=>({days:[1,2,3,4,5,6,0],anchor:'2026-12-14',areas:[
+const DEF=()=>({days:[1,2,3,4,5],anchor:'2026-12-14',areas:[
  {id:'a1',name:'キッチン',tasks:['コンロをふく','シンクをみがく','排水口ネットを替える']},
  {id:'a2',name:'お風呂',tasks:['床と壁をこする','排水口の髪の毛をとる','鏡の水あかをとる']},
  {id:'a3',name:'トイレ',tasks:['便器の中をみがく','床と壁をふく','タオルを替える']},
@@ -185,6 +186,7 @@ if(!S.m3){if(S.days.slice().sort().join()==='0,1,2,6')S.days=[1,2,3,4,5,6,0];S.m
 if(!S.m4){for(const k in S.log){const e=S.log[k];if(e.a){const t={};for(const i in e.t)t[e.a+':'+i]=e.t[i];e.t=t;delete e.a}}
   for(const a of S.areas){if(a.id==='a9'&&!a.m)a.m=1;if(a.id==='a10'&&!a.m)a.m=15}S.m4=1}
 if(!S.m5){if(!S.areas.some(x=>x.id==='a11'))S.areas.push(DEF().areas.find(x=>x.id==='a11'));S.m5=1}
+const m7=x=>{if(!x.m7){x.days=[1,2,3,4,5];x.m7=1}};m7(S);
 if(!S.supplies)S.supplies=SUP();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}push()};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -216,11 +218,12 @@ function areasFor(d){
 function entry(d){const k=ds(d);return S.log[k]||(S.log[k]={t:{},d:{}})}
 const chk=(d,ar,i)=>{const e=S.log[ds(d)];return !!(e&&e.t&&e.t[ar.id+':'+i])};
 const isDone=(d,ar)=>ar.tasks.length>0&&ar.tasks.every((_,i)=>chk(d,ar,i));
+const isFree=d=>!S.days.includes(d.getDay());
 const isQ=d=>{const e=S.log[ds(d)];return !!(e&&e.q)};
 // 5分モードの日は、各場所の最初のやることだけ
 const shown=(d,a)=>isQ(d)?a.tasks.slice(0,1).map((_,i)=>i):a.tasks.map((_,i)=>i);
 const dayDone=d=>{const L=areasFor(d);return L.length>0&&L.every(a=>a.tasks.length>0&&shown(d,a).every(i=>chk(d,a,i)))};
-// 連続記録：掃除の日を全部できた日が何日続いたか（お休みの日は数えず、続きも切れない）
+// 連続記録：掃除の日を全部できた日が何日続いたか（自由掃除日は数えず、続きも切れない）
 const START=pd('2026-12-14');
 function streaks(){
   const t=today();let now=0,best=0,run=0;
@@ -242,10 +245,10 @@ function drawToday(){
   let h=`<div class="nav"><button class="ic" id="prev" aria-label="前の日">‹</button><span class="d">${lbl?lbl+'・':''}${jp(cur)}</span>${off?'<button class="btn lt" id="back">今日へ</button>':''}<button class="ic" id="next" aria-label="次の日">›</button></div>`;
   if(!L.length){
     const nx=nextClean(cur);
-    h+=`<p class="area">お休みの日</p><p>場所の掃除はありません。「毎日の5分」だけやりましょう。</p>`+(nx?`<p class="small">次は ${jp(nx[0])}：${esc(names(nx[1]))}</p>`:'');
+    h+=`<p class="area">自由掃除日</p><p>順番の場所はお休みです。気になるところを好きなだけ掃除しましょう。何もしない日でも大丈夫です。</p>`+(nx?`<p class="small">次は ${jp(nx[0])}：${esc(names(nx[1]))}</p>`:'');
   }else{
     let all=0,c=0;for(const a of L)for(const i of shown(cur,a)){all++;if(chk(cur,a,i))c++}
-    h+=`<p class="area">${esc(names(L))}</p>`+(q?'<p class="quickon">今日は5分だけ。ひとつずつで十分です。</p>':'')+`<div class="prog"><i style="width:${all?c/all*100:0}%"></i></div><span class="small">${c} / ${all} できた</span>`;
+    h+=`<p class="area">${esc(names(L))}</p>`+(isFree(cur)?'<p class="small">今日は自由掃除日。月1回の場所だけ決まっています。</p>':'')+(q?'<p class="quickon">今日は5分だけ。ひとつずつで十分です。</p>':'')+`<div class="prog"><i style="width:${all?c/all*100:0}%"></i></div><span class="small">${c} / ${all} できた</span>`;
     for(const a of L){
       if(L.length>1)h+=`<h3 style="margin:16px 0 0">${esc(a.name)}${a.m?'<span class="small">　月1回</span>':''}</h3>`;
       h+=`<ul class="chk">${shown(cur,a).map(i=>`<li><label><input type="checkbox" data-a="${esc(a.id)}" data-t="${i}" ${chk(cur,a,i)?'checked':''}><span>${esc(a.tasks[i])}</span></label></li>`).join('')}</ul>`;
@@ -262,7 +265,7 @@ function drawToday(){
 }
 function drawStreak(){
   const[n,b]=streaks();
-  document.getElementById('streak').innerHTML=`<b>${n}日</b><span>連続でできています</span><span class="small" style="width:100%">いちばん長く続いたのは${b}日。お休みの日は数えません。5分だけの日もできた日に入ります。</span>`;
+  document.getElementById('streak').innerHTML=`<b>${n}日</b><span>連続でできています</span><span class="small" style="width:100%">いちばん長く続いたのは${b}日。自由掃除日は数えません。5分だけの日もできた日に入ります。</span>`;
 }
 const LV=['たっぷり','ふつう','少ない','なし'];
 function drawSup(){
@@ -276,7 +279,7 @@ function drawSup(){
 function drawWeek(){
   const t=today();let h='';
   for(let i=0;i<7;i++){const d=add(t,i),L=areasFor(d);
-    h+=`<button data-o="${i}" class="${ds(d)===ds(cur)?'sel':''}"><b>${i===0?'今日':(d.getMonth()+1)+'/'+d.getDate()}</b><span class="${L.length?'':'off'}">${W[d.getDay()]}曜・${L.length?esc(names(L)):'お休み'}</span><span class="ok">${dayDone(d)?'済':''}</span></button>`}
+    h+=`<button data-o="${i}" class="${ds(d)===ds(cur)?'sel':''}"><b>${i===0?'今日':(d.getMonth()+1)+'/'+d.getDate()}</b><span class="${L.length?'':'off'}">${W[d.getDay()]}曜・${L.length?esc(names(L))+(isFree(d)?'（自由）':''):'自由掃除日'}</span><span class="ok">${dayDone(d)?'済':''}</span></button>`}
   const el=document.getElementById('week');el.innerHTML=h;
   el.querySelectorAll('button').forEach(b=>b.onclick=()=>{cur=add(t,+b.dataset.o);draw()});
 }
@@ -312,7 +315,7 @@ function drawEdit(){
 }
 function drawPlan(){
   const t=today(),out=[];
-  for(let i=0;i<28;i++){const d=add(t,i);for(const a of areasFor(d))out.push(jp(d)+'　'+a.name+(a.m?'（月1回）':'')+'：'+a.tasks.join('、'))}
+  for(let i=0;i<28;i++){const d=add(t,i);if(isFree(d)&&S.days.length)out.push(jp(d)+'　自由掃除日');for(const a of areasFor(d))out.push(jp(d)+'　'+a.name+(a.m?'（月1回）':'')+'：'+a.tasks.join('、'))}
   document.getElementById('plan').textContent=out.join('\n')||'掃除する曜日を選ぶと、ここに予定が出ます。';
 }
 function draw(){drawToday();drawStreak();drawWeek();drawDaily();drawRows();drawPlan();drawSup()}
@@ -325,7 +328,7 @@ document.getElementById('buyCopy').onclick=async()=>{const m=document.getElement
 const dlg=document.getElementById('dlg');
 document.getElementById('reset').onclick=()=>{dlg.hidden=false};
 document.getElementById('no').onclick=()=>{dlg.hidden=true};
-document.getElementById('yes').onclick=()=>{const d=DEF();d.log=S.log;d.m2=d.m3=d.m4=d.m5=1;d.supplies=S.supplies;S=d;save();dlg.hidden=true;draw();drawDays();drawEdit();drawDailyEdit()};
+document.getElementById('yes').onclick=()=>{const d=DEF();d.log=S.log;d.m2=d.m3=d.m4=d.m5=d.m7=1;d.supplies=S.supplies;S=d;save();dlg.hidden=true;draw();drawDays();drawEdit();drawDailyEdit()};
 const de=document.getElementById('dailyEdit');
 const drawDailyEdit=()=>{de.value=S.daily.join('\n')};
 de.oninput=()=>{S.daily=de.value.split('\n').map(s=>s.trim()).filter(Boolean);save();drawDaily()};
@@ -361,10 +364,10 @@ sb.onclick=async()=>{
     // 2. 消す
     let i=0;for(const id of old){sm.textContent=`前の予定を消しています（${++i}/${old.length}）`;await mcp.callTool(CAL,'delete_event',{eventId:id,notificationLevel:'NONE'})}
     // 3. 入れる
-    const days=[];for(let k=0;k<28;k++){const d=add(t,k),L=areasFor(d);if(L.length)days.push([d,L])}
-    i=0;for(const[d,L]of days){sm.textContent=`予定を入れています（${++i}/${days.length}）`;
-      const desc=L.map(a=>a.name+(a.m?'（月1回）':'')+'：'+a.tasks.join('、')).join('\n')+(S.daily.length?'\n毎日の5分：'+S.daily.join('、'):'')+'\n\nアプリ：'+URL_+'\n（'+MARK+'）';
-      await mcp.callTool(CAL,'create_event',{summary:'🧽今日の掃除: '+names(L),allDay:true,startTime:t0(d),endTime:t0(add(d,1)),description:desc,availability:'AVAILABILITY_FREE',colorId:'8',useDefaultReminders:false,notificationLevel:'NONE'})}
+    const days=[];for(let k=0;k<28;k++){const d=add(t,k),L=areasFor(d),fr=isFree(d)&&S.days.length>0;if(L.length||fr)days.push([d,L,fr])}
+    i=0;for(const[d,L,fr]of days){sm.textContent=`予定を入れています（${++i}/${days.length}）`;
+      const desc=(fr?'自由掃除日：気になるところを好きに掃除する日\n':'')+L.map(a=>a.name+(a.m?'（月1回）':'')+'：'+a.tasks.join('、')).join('\n')+(S.daily.length?'\n毎日の5分：'+S.daily.join('、'):'')+'\n\nアプリ：'+URL_+'\n（'+MARK+'）'.replace('\n\n毎日','\n毎日');
+      await mcp.callTool(CAL,'create_event',{summary:fr?'🧽自由掃除日'+(L.length?': '+names(L):''):'🧽今日の掃除: '+names(L),allDay:true,startTime:t0(d),endTime:t0(add(d,1)),description:desc,availability:'AVAILABILITY_FREE',colorId:'8',useDefaultReminders:false,notificationLevel:'NONE'})}
     const n=new Date();S.lastSync=jp(n)+' '+n.getHours()+':'+pad(n.getMinutes());save();showLast();
     sm.textContent=`できました。${days.length}日分を入れました。`;
   }catch(e){sm.textContent=errText(e)}
@@ -400,7 +403,7 @@ async function pull(){
     uid=uid||await u.id();if(!uid){setCloud('off');return}
     const ms=months();
     const [p,...ls]=await Promise.all([db.doc(path('plan')).get(),...ms.map(m=>db.doc(path(m)).get())]);
-    if(p.exists){const j=p.data().j;const r=JSON.parse(j);r.log=S.log;if(!r.supplies)r.supplies=S.supplies||SUP();S=r;sent.plan=j}
+    if(p.exists){const j=p.data().j;const r=JSON.parse(j);r.log=S.log;if(!r.supplies)r.supplies=S.supplies||SUP();const was=r.m7;m7(r);S=r;if(!was)sent.plan='';else sent.plan=j}
     else if(p.metadata&&p.metadata.fromCache){setCloud('err');return}
     ls.forEach((s,i)=>{if(!s.exists)return;const j=s.data().j;sent[ms[i]]=j;const rl=JSON.parse(j);
       for(const k in rl){const a=S.log[k]||{},b=rl[k];S.log[k]=Object.assign({},a,b,{t:Object.assign({},a.t,b.t),d:Object.assign({},a.d,b.d)})}});
